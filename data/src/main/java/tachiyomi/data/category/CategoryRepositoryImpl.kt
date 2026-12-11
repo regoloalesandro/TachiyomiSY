@@ -125,6 +125,12 @@ class CategoryRepositoryImpl(
             categoryIds.forEach { database.categoryQueries.delete(it) }
         }
     }
+
+    override fun getMangaIdsByCategoryIdsAsFlow(categoryIds: List<Long>): Flow<List<Long>> {
+        return database.manga_categoryQueries
+            .getMangaIdsByCategoryIds(categoryIds)
+            .subscribeToList()
+    }
     // SY <--
 
     override suspend fun insertAll(categories: List<NewCategory>) {
