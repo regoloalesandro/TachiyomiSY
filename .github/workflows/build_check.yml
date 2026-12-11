@@ -30,4 +30,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: TachiyomiSY-${{ github.sha }}.apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          # ABI splits name the APKs app-<abi>-debug.apk; the universal one installs on any device
+          path: app/build/outputs/apk/debug/app-universal-debug.apk
+          if-no-files-found: error
