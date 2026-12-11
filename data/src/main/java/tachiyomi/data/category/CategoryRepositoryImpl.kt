@@ -15,6 +15,7 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.model.NewCategory
 import tachiyomi.domain.category.model.SyncedCategory
 import tachiyomi.domain.category.repository.CategoryRepository
+import tachiyomi.domain.library.model.LibrarySort
 import kotlin.math.max
 
 @Inject
@@ -141,7 +142,11 @@ class CategoryRepositoryImpl(
     }
 
     override suspend fun updateAllFlags(flags: Long) {
-        database.categoryQueries.updateAllFlags(flags = flags)
+        // SY -->
+        // Only the library sort applies to every category; per category bits such as hidden are kept
+        val sortMask = LibrarySort.default.mask
+        database.categoryQueries.updateAllFlags(keepMask = sortMask.inv(), flags = flags and sortMask)
+        // SY <--
     }
 
     override suspend fun updateAllOrders(orderedIds: List<Long>) {

@@ -36,6 +36,9 @@ fun CategoryScreen() {
         onClickCreate = { viewModel.showDialog(CategoryDialog.Create) },
         onClickRename = { viewModel.showDialog(CategoryDialog.Rename(it)) },
         onClickDelete = { viewModel.showDialog(CategoryDialog.Delete(it)) },
+        // SY -->
+        onClickToggleHidden = viewModel::toggleHidden,
+        // SY <--
         onChangeOrder = viewModel::changeOrder,
         navigateUp = navigator::pop,
     )

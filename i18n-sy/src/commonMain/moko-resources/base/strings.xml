@@ -183,6 +183,12 @@
     <string name="library_group_updates_global">Always launch global updates</string>
     <string name="library_group_updates_all_but_ungrouped">Launch global updates only for ungrouped, category updates for others</string>
     <string name="library_group_updates_all">Launch category updates all the time</string>
+
+    <!-- Hidden categories -->
+    <string name="action_hide_category">Hide category</string>
+    <string name="action_show_category">Show category</string>
+    <string name="pref_show_hidden_categories">Show hidden categories</string>
+    <string name="pref_show_hidden_categories_summary">Hidden categories and their entries are left out of the library unless this is on</string>
     <string name="update_30min">Every 30 minutes</string>
     <string name="update_1hour">Every hour</string>
     <string name="update_3hour">Every 3 hours</string>
