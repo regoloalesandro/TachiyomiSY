@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.map
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.library.service.LibraryPreferences
 
-// SY -->
 /**
+ * SY-specific file
  * Ids of the manga in any hidden category, which every screen outside the library leaves out too.
  * Empty while the user shows hidden categories.
  */
@@ -42,4 +42,3 @@ class GetHiddenMangaIds(
 
     suspend fun await(): Set<Long> = subscribe().first()
 }
-// SY <--

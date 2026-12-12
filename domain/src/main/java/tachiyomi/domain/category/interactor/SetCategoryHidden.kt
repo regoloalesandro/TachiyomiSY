@@ -6,7 +6,9 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.repository.CategoryRepository
 
-// SY -->
+/**
+ * SY-specific file
+ */
 @Inject
 class SetCategoryHidden(
     private val categoryRepository: CategoryRepository,
@@ -38,4 +40,3 @@ class SetCategoryHidden(
         data class InternalError(val error: Throwable) : Result
     }
 }
-// SY <--
