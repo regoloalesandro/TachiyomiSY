@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.util.lang.toLocalDate
+import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.workManager
 import exh.source.EH_SOURCE_ID
 import exh.source.EXH_SOURCE_ID
@@ -62,10 +63,12 @@ import tachiyomi.domain.chapter.model.ChapterUpdate
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.applyFilter
+import tachiyomi.domain.readingqueue.ReadingQueue
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.updates.interactor.GetUpdates
 import tachiyomi.domain.updates.model.UpdatesWithRelations
 import tachiyomi.domain.updates.service.UpdatesPreferences
+import tachiyomi.i18n.sy.SYMR
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -87,6 +90,7 @@ class UpdatesViewModel(
     private val updatesPreferences: UpdatesPreferences,
     // SY -->
     readerPreferences: ReaderPreferences,
+    private val readingQueue: ReadingQueue,
     // SY <--
 ) : ViewModel() {
 
@@ -328,6 +332,16 @@ class UpdatesViewModel(
         }
         toggleAllSelection(false)
     }
+
+    // SY -->
+
+    /** Appends the unread [updates] to the reading queue, oldest first as the list shows newest first. */
+    fun addToReadingQueue(updates: List<UpdatesItem>) {
+        readingQueue.add(updates.filterNot { it.update.read }.asReversed().map { it.update.chapterId })
+        context.toast(SYMR.strings.reading_queue_added)
+        toggleAllSelection(false)
+    }
+    // SY <--
 
     /**
      * Bookmarks the given list of chapters.
