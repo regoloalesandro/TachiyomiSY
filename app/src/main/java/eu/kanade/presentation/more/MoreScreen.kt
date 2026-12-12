@@ -14,6 +14,7 @@ import mihon.icons.materialsymbols.automirroredrounded.Label
 import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
+import mihon.icons.materialsymbols.rounded.FormatListNumbered
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.QueryStats
 import mihon.icons.materialsymbols.rounded.Settings
@@ -51,6 +52,7 @@ fun MoreScreen(
     onClickBatchAdd: () -> Unit,
     onClickUpdates: () -> Unit,
     onClickHistory: () -> Unit,
+    onClickReadingQueue: () -> Unit,
     // SY <--
 ) {
     val uriHandler = LocalUriHandler.current
@@ -133,6 +135,15 @@ fun MoreScreen(
                     onPreferenceClick = onClickDownloadQueue,
                 )
             }
+            // SY -->
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(SYMR.strings.reading_queue),
+                    icon = MaterialSymbols.Rounded.FormatListNumbered,
+                    onPreferenceClick = onClickReadingQueue,
+                )
+            }
+            // SY <--
             item {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.categories),

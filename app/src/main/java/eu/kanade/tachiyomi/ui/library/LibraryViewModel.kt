@@ -226,18 +226,31 @@ class LibraryViewModel(
     // first query result
     private val library = combine(
         searchQuery.debounce(0.25.seconds),
-        getCategories.subscribe(),
+        // SY -->
+        combine(getCategories.subscribe(), libraryPreferences.showHiddenCategories.changes(), ::Pair),
+        // SY <--
         getFavoritesFlow(),
         combine(tracks, getTrackingFiltersFlow(), ::Pair),
         // SY -->
         combine(getLibraryItemPreferencesFlow(), libraryPrefs, ::Pair),
 
-    ) { searchQuery, categories, favorites, (tracksMap, trackingFilters), (itemPreferences, libraryPrefs) ->
+    ) { searchQuery, (categories, showHidden), favorites, (tracksMap, trackingFilters), (itemPrefs, libraryPrefs) ->
         val (groupType, sortingMode) = libraryPrefs
+        // A manga in any hidden category is left out everywhere in the library: tabs, search and other groupings
+        val hiddenCategoryIds = if (showHidden) {
+            emptySet()
+        } else {
+            categories.filter { it.isHidden }.mapTo(mutableSetOf()) { it.id }
+        }
+        val visibleFavorites = if (hiddenCategoryIds.isEmpty()) {
+            favorites
+        } else {
+            favorites.filterNot { item -> item.libraryManga.categories.any { it in hiddenCategoryIds } }
+        }
         // SY <--
-        val showSystemCategory = favorites.any { it.libraryManga.categories.contains(0) }
-        val filteredFavorites = favorites
-            .applyFilters(tracksMap, trackingFilters, itemPreferences)
+        val showSystemCategory = visibleFavorites.any { it.libraryManga.categories.contains(0) }
+        val filteredFavorites = visibleFavorites
+            .applyFilters(tracksMap, trackingFilters, itemPrefs)
             .let { libraryItems ->
                 if (searchQuery.isNullOrEmpty()) {
                     libraryItems
@@ -252,6 +265,9 @@ class LibraryViewModel(
             isInitialized = true,
             showSystemCategory = showSystemCategory,
             categories = categories,
+            // SY -->
+            hiddenCategoryIds = hiddenCategoryIds,
+            // SY <--
             favorites = filteredFavorites,
             tracksMap = tracksMap,
             loggedInTrackerIds = trackingFilters.keys,
@@ -268,7 +284,9 @@ class LibraryViewModel(
                 // SY -->
                 groupedFavorites = data.favorites
                     .applyGrouping(
-                        data.categories,
+                        // SY -->
+                        data.categories.filterNot { it.id in data.hiddenCategoryIds },
+                        // SY <--
                         data.showSystemCategory,
                         // SY -->
                         data.groupType,
@@ -1365,6 +1383,10 @@ class LibraryViewModel(
         val isInitialized: Boolean = false,
         val showSystemCategory: Boolean = false,
         val categories: List<Category> = emptyList(),
+        // SY -->
+        // Empty while hidden categories are shown
+        val hiddenCategoryIds: Set<Long> = emptySet(),
+        // SY <--
         val favorites: List<LibraryItem> = emptyList(),
         val tracksMap: Map</* Manga */ Long, List<Track>> = emptyMap(),
         val loggedInTrackerIds: Set<Long> = emptySet(),

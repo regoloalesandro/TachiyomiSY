@@ -196,4 +196,7 @@ data object SyncTriggerOptionsRoute : NavKey
 
 @Serializable
 data object SyncSettingsSelectorRoute : NavKey
+
+@Serializable
+data object ReadingQueueRoute : NavKey
 // SY <--

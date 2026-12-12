@@ -3,9 +3,11 @@ package tachiyomi.domain.updates.interactor
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.retry
+import tachiyomi.domain.category.interactor.GetHiddenMangaIds
 import tachiyomi.domain.updates.model.UpdatesWithRelations
 import tachiyomi.domain.updates.repository.UpdatesRepository
 import kotlin.time.Duration.Companion.seconds
@@ -14,6 +16,9 @@ import kotlin.time.Instant
 @Inject
 class GetUpdates(
     private val repository: UpdatesRepository,
+    // SY -->
+    private val getHiddenMangaIds: GetHiddenMangaIds,
+    // SY <--
 ) {
 
     suspend fun await(read: Boolean, after: Instant): List<UpdatesWithRelations> {
@@ -23,6 +28,7 @@ class GetUpdates(
         }
             .catchNPE()
             .first()
+            .withoutHidden(getHiddenMangaIds.await())
         // SY <--
     }
 
@@ -47,6 +53,7 @@ class GetUpdates(
         )
             // SY -->
             .catchNPE()
+            .withoutHidden()
         // SY <--
     }
 
@@ -54,10 +61,17 @@ class GetUpdates(
         return repository.subscribeWithRead(read, after, limit = 500)
             // SY -->
             .catchNPE()
+            .withoutHidden()
         // SY <--
     }
 
     // SY -->
+    private fun Flow<List<UpdatesWithRelations>>.withoutHidden() =
+        combine(getHiddenMangaIds.subscribe()) { updates, hiddenMangaIds -> updates.withoutHidden(hiddenMangaIds) }
+
+    private fun List<UpdatesWithRelations>.withoutHidden(hiddenMangaIds: Set<Long>) =
+        if (hiddenMangaIds.isEmpty()) this else filterNot { it.mangaId in hiddenMangaIds }
+
     private fun <T> Flow<T>.catchNPE() = retry {
         if (it is NullPointerException) {
             delay(5.seconds)

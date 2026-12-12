@@ -118,6 +118,7 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.GetMergedMangaById
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.readingqueue.ReadingQueue
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.isLocal
@@ -164,6 +165,7 @@ class ReaderViewModel(
     private val setReadStatus: SetReadStatus,
     private val sourcePreferences: SourcePreferences,
     private val cbzCrypto: CbzCrypto,
+    private val readingQueue: ReadingQueue,
     // SY <--
 ) : ViewModel() {
 
@@ -511,10 +513,15 @@ class ReaderViewModel(
         loader.loadChapter(chapter /* SY --> */, page/* SY <-- */)
 
         val chapterPos = chapterList.indexOf(chapter)
+        // SY -->
+        val (nextChapter, queueNext) = nextChapterFor(chapter, chapterPos)
+        // SY <--
         val newChapters = ViewerChapters(
             chapter,
             chapterList.getOrNull(chapterPos - 1),
-            chapterList.getOrNull(chapterPos + 1),
+            // SY -->
+            nextChapter,
+            // SY <--
         )
         preloadNextChapterAfter(newChapters)
 
@@ -529,11 +536,45 @@ class ReaderViewModel(
                 it.copy(
                     viewerChapters = newChapters,
                     bookmarked = newChapters.currChapter.chapter.bookmark,
+                    // SY -->
+                    readingQueueNext = queueNext,
+                    // SY <--
                 )
             }
         }
         return newChapters
     }
+
+    // SY -->
+
+    /**
+     * The chapter after [chapter]: the next one in the list, or the next queued one when [chapter] is read from the
+     * reading queue. A queued chapter of another manga can't be shown here, so it is returned as [ReadingQueueNext].
+     */
+    private suspend fun nextChapterFor(
+        chapter: ReaderChapter,
+        chapterPos: Int,
+    ): Pair<ReaderChapter?, ReadingQueueNext?> {
+        return when (val next = readingQueue.nextAfter(chapter.chapter.id)) {
+            ReadingQueue.Next.NotQueued -> chapterList.getOrNull(chapterPos + 1) to null
+            ReadingQueue.Next.End -> null to ReadingQueueNext.End
+            is ReadingQueue.Next.Queued -> {
+                val inChapterList = chapterList.firstOrNull { it.chapter.id == next.chapter.id }
+                if (inChapterList != null) {
+                    inChapterList to null
+                } else {
+                    val nextManga = getManga.await(next.chapter.mangaId)
+                    null to ReadingQueueNext.OtherManga(
+                        mangaId = next.chapter.mangaId,
+                        chapterId = next.chapter.id,
+                        mangaTitle = nextManga?.title.orEmpty(),
+                        chapterName = next.chapter.name,
+                    )
+                }
+            }
+        }
+    }
+    // SY <--
 
     /**
      * Called when the user changed to the given [chapter] when changing pages from the viewer.
@@ -882,6 +923,9 @@ class ReaderViewModel(
 
     private suspend fun updateChapterProgressOnComplete(readerChapter: ReaderChapter) {
         // SY -->
+        // A read chapter leaves the reading queue
+        readingQueue.remove(listOf(readerChapter.chapter.id))
+
         if (manga?.isEhBasedManga() == true) {
             appScope.launch {
                 val chapterUpdates = getUnfilteredChapterList()
@@ -1506,6 +1550,7 @@ class ReaderViewModel(
         val indexChapterToShift: Long? = null,
         val doublePages: Boolean = false,
         val dateRelativeTime: Boolean = true,
+        val readingQueueNext: ReadingQueueNext? = null,
         // SY <--
     ) {
         val currentChapter: ReaderChapter?

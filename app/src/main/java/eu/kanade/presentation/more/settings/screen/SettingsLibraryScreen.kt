@@ -109,6 +109,13 @@ data object SettingsLibraryScreen : SearchableSettings {
                         true
                     },
                 ),
+                // SY -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.showHiddenCategories,
+                    title = stringResource(SYMR.strings.pref_show_hidden_categories),
+                    subtitle = stringResource(SYMR.strings.pref_show_hidden_categories_summary),
+                ),
+                // SY <--
             ),
         )
     }
