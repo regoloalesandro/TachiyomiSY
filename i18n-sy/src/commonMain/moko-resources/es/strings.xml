@@ -543,4 +543,16 @@
     <string name="action_show_category">Mostrar categoría</string>
     <string name="pref_show_hidden_categories">Mostrar categorías ocultas</string>
     <string name="pref_show_hidden_categories_summary">Las categorías ocultas y sus entradas no aparecen en la biblioteca salvo que esto esté activado</string>
+    <!-- Reading queue -->
+    <string name="reading_queue">Cola de lectura</string>
+    <string name="reading_queue_add">Agregar a la cola de lectura</string>
+    <string name="reading_queue_added">Agregado a la cola de lectura</string>
+    <string name="reading_queue_nothing_to_add">No hay capítulos sin leer para agregar</string>
+    <string name="reading_queue_remove">Quitar de la cola de lectura</string>
+    <string name="reading_queue_clear">Vaciar la cola de lectura</string>
+    <string name="reading_queue_clear_confirmation">¿Quitar todos los capítulos de la cola de lectura?</string>
+    <string name="reading_queue_empty">La cola de lectura está vacía. Seleccioná capítulos y agregalos para leerlos uno tras otro.</string>
+    <string name="reading_queue_continue">Continuar</string>
+    <string name="reading_queue_transition_next">Siguiente en la cola: %1$s, %2$s</string>
+    <string name="reading_queue_transition_end">Ese era el último capítulo de la cola de lectura</string>
 </resources>

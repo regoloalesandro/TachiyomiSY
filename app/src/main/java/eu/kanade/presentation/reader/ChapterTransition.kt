@@ -30,8 +30,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import eu.kanade.tachiyomi.ui.reader.ReadingQueueNext
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
+import eu.kanade.tachiyomi.ui.reader.readingQueueNext
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.roundedfilled.CheckCircle
@@ -39,6 +41,7 @@ import mihon.icons.materialsymbols.roundedfilled.Warning
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.service.calculateChapterGap
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.secondaryItemAlpha
@@ -67,6 +70,9 @@ fun ChapterTransition(
                 )
             }
             is ChapterTransition.Next -> {
+                // SY -->
+                val queueNext = if (goingToChapter == null) readingQueueNext() else null
+                // SY <--
                 TransitionText(
                     topLabel = stringResource(MR.strings.transition_finished),
                     topChapter = currChapter,
@@ -74,7 +80,17 @@ fun ChapterTransition(
                     bottomLabel = stringResource(MR.strings.transition_next),
                     bottomChapter = goingToChapter,
                     bottomChapterDownloaded = goingToChapterDownloaded,
-                    fallbackLabel = stringResource(MR.strings.transition_no_next),
+                    // SY -->
+                    fallbackLabel = when (queueNext) {
+                        is ReadingQueueNext.OtherManga -> stringResource(
+                            SYMR.strings.reading_queue_transition_next,
+                            queueNext.mangaTitle,
+                            queueNext.chapterName,
+                        )
+                        ReadingQueueNext.End -> stringResource(SYMR.strings.reading_queue_transition_end)
+                        null -> stringResource(MR.strings.transition_no_next)
+                    },
+                    // SY <--
                     chapterGap = calculateChapterGap(goingToChapter, currChapter),
                 )
             }

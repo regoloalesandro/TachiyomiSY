@@ -189,6 +189,18 @@
     <string name="action_show_category">Show category</string>
     <string name="pref_show_hidden_categories">Show hidden categories</string>
     <string name="pref_show_hidden_categories_summary">Hidden categories and their entries are left out of the library unless this is on</string>
+    <!-- Reading queue -->
+    <string name="reading_queue">Reading queue</string>
+    <string name="reading_queue_add">Add to reading queue</string>
+    <string name="reading_queue_added">Added to the reading queue</string>
+    <string name="reading_queue_nothing_to_add">No unread chapters to add</string>
+    <string name="reading_queue_remove">Remove from reading queue</string>
+    <string name="reading_queue_clear">Clear reading queue</string>
+    <string name="reading_queue_clear_confirmation">Remove every chapter from the reading queue?</string>
+    <string name="reading_queue_empty">The reading queue is empty. Select chapters and add them to read them one after another.</string>
+    <string name="reading_queue_continue">Continue</string>
+    <string name="reading_queue_transition_next">Next in the reading queue: %1$s, %2$s</string>
+    <string name="reading_queue_transition_end">That was the last chapter in the reading queue</string>
     <string name="update_30min">Every 30 minutes</string>
     <string name="update_1hour">Every hour</string>
     <string name="update_3hour">Every 3 hours</string>
