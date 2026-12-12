@@ -27,6 +27,7 @@ import tachiyomi.domain.category.interactor.DeleteCategory
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.RenameCategory
 import tachiyomi.domain.category.interactor.ReorderCategory
+import tachiyomi.domain.category.interactor.SetCategoryHidden
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.MR
 import kotlin.time.Duration.Companion.seconds
@@ -41,6 +42,9 @@ class CategoryViewModel(
     private val deleteCategory: DeleteCategory,
     private val reorderCategory: ReorderCategory,
     private val renameCategory: RenameCategory,
+    // SY -->
+    private val setCategoryHidden: SetCategoryHidden,
+    // SY <--
 ) : ViewModel() {
 
     private val _events: Channel<CategoryEvent> = Channel()
@@ -95,6 +99,17 @@ class CategoryViewModel(
             }
         }
     }
+
+    // SY -->
+    fun toggleHidden(category: Category) {
+        viewModelScope.launch {
+            when (setCategoryHidden.await(category.id, hidden = !category.isHidden)) {
+                is SetCategoryHidden.Result.InternalError -> _events.send(CategoryEvent.InternalError)
+                else -> {}
+            }
+        }
+    }
+    // SY <--
 
     fun showDialog(dialog: CategoryDialog) {
         this.dialog.update { dialog }

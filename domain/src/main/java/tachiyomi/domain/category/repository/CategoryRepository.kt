@@ -27,6 +27,8 @@ interface CategoryRepository {
     suspend fun resetIsSyncing()
 
     suspend fun deleteAll(categoryIds: List<Long>)
+
+    fun getMangaIdsByCategoryIdsAsFlow(categoryIds: List<Long>): Flow<List<Long>>
     // SY <--
 
     suspend fun insertAll(categories: List<NewCategory>)

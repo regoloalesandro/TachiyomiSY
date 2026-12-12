@@ -69,6 +69,7 @@ import mihon.domain.source.interactor.UpdateMangaFromRemote
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.category.interactor.GetHiddenMangaIds
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.model.NoChaptersException
@@ -151,6 +152,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
     @Inject private lateinit var sourcePreferences: SourcePreferences
 
     @Inject private lateinit var syncPreferences: SyncPreferences
+
+    @Inject private lateinit var getHiddenMangaIds: GetHiddenMangaIds
 
     private val mdList by lazy { trackerManager.mdList }
     // SY <--
@@ -378,6 +381,9 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
         val fetchWindow = fetchInterval.getWindow(Clock.System.now().toLocalDateTime(timeZone).date, timeZone)
         // SY -->
         val mdlistLogged = mdList.isLoggedIn
+
+        // Manga in hidden categories still update, but stay out of every notification and the unread badge
+        val hiddenMangaIds = getHiddenMangaIds.await()
         // SY <--
 
         coroutineScope {
@@ -427,6 +433,9 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                     currentlyUpdatingManga,
                                     progressCount,
                                     manga,
+                                    // SY -->
+                                    hiddenMangaIds,
+                                    // SY <--
                                 ) {
                                     try {
                                         val newChapters = updateManga(manga, fetchWindow)
@@ -440,13 +449,21 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                                 hasDownloads.store(true)
                                             }
 
-                                            // Sources update concurrently, and getAndSet is a separate read and write
-                                            synchronized(libraryPreferences.newUpdatesCount) {
-                                                libraryPreferences.newUpdatesCount.getAndSet { it + newChapters.size }
-                                            }
+                                            // SY -->
+                                            if (manga.id !in hiddenMangaIds) {
+                                                // SY <--
+                                                // Sources update concurrently, and getAndSet is a separate read and write
+                                                synchronized(libraryPreferences.newUpdatesCount) {
+                                                    libraryPreferences.newUpdatesCount.getAndSet {
+                                                        it + newChapters.size
+                                                    }
+                                                }
 
-                                            // Convert to the manga that contains new chapters
-                                            newUpdates.add(manga to newChapters.toTypedArray())
+                                                // Convert to the manga that contains new chapters
+                                                newUpdates.add(manga to newChapters.toTypedArray())
+                                                // SY -->
+                                            }
+                                            // SY <--
                                         }
                                     } catch (e: Throwable) {
                                         val errorMessage = when (e) {
@@ -628,13 +645,18 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
         updatingManga: CopyOnWriteArrayList<Manga>,
         completed: AtomicInt,
         manga: Manga,
+        // SY -->
+        hiddenMangaIds: Set<Long>,
+        // SY <--
         block: suspend () -> Unit,
     ) = coroutineScope {
         ensureActive()
 
         updatingManga.add(manga)
         notifier.showProgressNotification(
-            updatingManga,
+            // SY -->
+            updatingManga.filterNot { it.id in hiddenMangaIds },
+            // SY <--
             completed.load(),
             mangaToUpdate.size,
         )
@@ -646,7 +668,9 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
         updatingManga.remove(manga)
         completed.incrementAndFetch()
         notifier.showProgressNotification(
-            updatingManga,
+            // SY -->
+            updatingManga.filterNot { it.id in hiddenMangaIds },
+            // SY <--
             completed.load(),
             mangaToUpdate.size,
         )
