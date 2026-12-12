@@ -943,7 +943,8 @@ class ReaderActivity : BaseActivity() {
             },
             verticalNavigatorHeight = verticalNavigatorHeight / 100f,
             onNextChapter = ::loadNextChapter,
-            enabledNext = state.viewerChapters?.nextChapter != null,
+            enabledNext = state.viewerChapters?.nextChapter != null /* SY --> */ ||
+                state.readingQueueNext is ReadingQueueNext.OtherManga /* SY <-- */,
             onPreviousChapter = ::loadPreviousChapter,
             enabledPrevious = state.viewerChapters?.prevChapter != null,
             currentPage = state.currentPage,
@@ -1290,11 +1291,27 @@ class ReaderActivity : BaseActivity() {
      * should be automatically shown.
      */
     private fun loadNextChapter() {
+        // SY -->
+        if (viewModel.state.value.viewerChapters?.nextChapter == null) {
+            continueReadingQueue()
+            return
+        }
+        // SY <--
         lifecycleScope.launch {
             viewModel.loadNextChapter()
             moveToPageIndex(0)
         }
     }
+
+    // SY -->
+
+    /** Reopens the reader on the next queued chapter when it belongs to another manga. */
+    fun continueReadingQueue() {
+        val next = viewModel.state.value.readingQueueNext as? ReadingQueueNext.OtherManga ?: return
+        startActivity(newIntent(this, next.mangaId, next.chapterId))
+        finish()
+    }
+    // SY <--
 
     /**
      * Tells the presenter to load the previous chapter and mark it as active. The progress dialog

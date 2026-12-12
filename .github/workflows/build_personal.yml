@@ -1,0 +1,71 @@
+name: Personal build
+
+# Builds the personal branch as the foss build type (optimized, no updater, installs beside the official app),
+# signs it with the personal key and publishes it as a release.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - personal
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build personal release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: 25
+          distribution: temurin
+
+      - name: Set up gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Build app
+        run: ./gradlew assembleFoss
+
+      - name: Sign APK
+        uses: r0adkll/sign-android-release@v1
+        with:
+          releaseDirectory: app/build/outputs/apk/foss
+          signingKeyBase64: ${{ secrets.SIGNING_KEY }}
+          # The personal key was made with this alias and one password for the store and the key
+          alias: personal
+          keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEY_STORE_PASSWORD }}
+        env:
+          BUILD_TOOLS_VERSION: '35.0.1'
+
+      - name: Rename APKs
+        run: |
+          set -e
+          mv app/build/outputs/apk/foss/app-universal-foss-unsigned-signed.apk TachiyomiSY-personal.apk
+          mv app/build/outputs/apk/foss/app-arm64-v8a-foss-unsigned-signed.apk TachiyomiSY-personal-arm64-v8a.apk
+
+      - name: Create release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: personal-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: TachiyomiSY personal ${{ github.run_number }}
+          body: |
+            Hidden categories and reading queue, built from `${{ github.sha }}`.
+            If unsure, download `TachiyomiSY-personal.apk`.
+          files: |
+            TachiyomiSY-personal.apk
+            TachiyomiSY-personal-arm64-v8a.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

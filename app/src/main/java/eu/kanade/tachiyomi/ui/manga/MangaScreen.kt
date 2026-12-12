@@ -253,6 +253,9 @@ fun MangaScreen(
         onMultiMarkAsReadClicked = viewModel::markChaptersRead,
         onMarkPreviousAsReadClicked = viewModel::markPreviousChapterRead,
         onMultiDeleteClicked = viewModel::showDeleteChapterDialog,
+        // SY -->
+        onAddToReadingQueueClicked = viewModel::addToReadingQueue,
+        // SY <--
         onChapterSwipe = viewModel::chapterSwipe,
         onChapterSelected = viewModel::toggleSelection,
         onAllChapterSelected = viewModel::toggleAllSelection,

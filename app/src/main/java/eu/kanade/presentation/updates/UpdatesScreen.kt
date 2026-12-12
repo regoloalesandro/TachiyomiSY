@@ -62,6 +62,9 @@ fun UpdateScreen(
     onMultiBookmarkClicked: (List<UpdatesItem>, bookmark: Boolean) -> Unit,
     onMultiMarkAsReadClicked: (List<UpdatesItem>, read: Boolean) -> Unit,
     onMultiDeleteClicked: (List<UpdatesItem>) -> Unit,
+    // SY -->
+    onAddToReadingQueueClicked: (List<UpdatesItem>) -> Unit,
+    // SY <--
     onUpdateSelected: (UpdatesItem, Boolean, Boolean) -> Unit,
     onOpenChapter: (UpdatesItem) -> Unit,
     onFilterClicked: () -> Unit,
@@ -94,6 +97,9 @@ fun UpdateScreen(
                 onMultiBookmarkClicked = onMultiBookmarkClicked,
                 onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
                 onMultiDeleteClicked = onMultiDeleteClicked,
+                // SY -->
+                onAddToReadingQueueClicked = onAddToReadingQueueClicked,
+                // SY <--
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -226,6 +232,9 @@ private fun UpdatesBottomBar(
     onMultiBookmarkClicked: (List<UpdatesItem>, bookmark: Boolean) -> Unit,
     onMultiMarkAsReadClicked: (List<UpdatesItem>, read: Boolean) -> Unit,
     onMultiDeleteClicked: (List<UpdatesItem>) -> Unit,
+    // SY -->
+    onAddToReadingQueueClicked: (List<UpdatesItem>) -> Unit,
+    // SY <--
 ) {
     MangaBottomActionMenu(
         visible = selected.isNotEmpty(),
@@ -250,6 +259,11 @@ private fun UpdatesBottomBar(
         onDeleteClicked = {
             onMultiDeleteClicked(selected)
         }.takeIf { selected.fastAny { it.downloadStateProvider() == Download.State.DOWNLOADED } },
+        // SY -->
+        onAddToReadingQueueClicked = {
+            onAddToReadingQueueClicked(selected)
+        }.takeIf { selected.fastAny { !it.update.read } },
+        // SY <--
     )
 }
 

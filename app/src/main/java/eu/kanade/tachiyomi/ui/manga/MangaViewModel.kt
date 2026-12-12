@@ -134,11 +134,13 @@ import tachiyomi.domain.manga.model.MangaRemoteUpdate
 import tachiyomi.domain.manga.model.MangaWithChapterCount
 import tachiyomi.domain.manga.model.MergedEntry
 import tachiyomi.domain.manga.model.applyFilter
+import tachiyomi.domain.readingqueue.ReadingQueue
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.UpsertTrack
 import tachiyomi.domain.track.model.Track
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.sy.SYMR
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.isLocal
 import kotlin.math.floor
@@ -178,6 +180,7 @@ class MangaViewModel(
     private val setMangaUserInfo: SetMangaUserInfo,
     private val updateHelper: EHentaiUpdateHelper,
     private val preferenceStore: PreferenceStore,
+    private val readingQueue: ReadingQueue,
     // SY <--
     private val getDuplicateLibraryManga: GetDuplicateLibraryManga,
     private val getAvailableScanlators: GetAvailableScanlators,
@@ -1230,6 +1233,21 @@ class MangaViewModel(
         }
         toggleAllSelection(false)
     }
+
+    // SY -->
+
+    /** Appends the unread [chapters] to the reading queue, oldest first. */
+    fun addToReadingQueue(chapters: List<Chapter>) {
+        val unread = chapters.filterNot { it.read }.sortedByDescending { it.sourceOrder }
+        if (unread.isEmpty()) {
+            context.toast(SYMR.strings.reading_queue_nothing_to_add)
+        } else {
+            readingQueue.add(unread.map { it.id })
+            context.toast(SYMR.strings.reading_queue_added)
+        }
+        toggleAllSelection(false)
+    }
+    // SY <--
 
     /**
      * Deletes the given list of chapter.

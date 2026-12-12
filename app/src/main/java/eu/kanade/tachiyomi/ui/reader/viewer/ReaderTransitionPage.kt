@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.viewer
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,9 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import eu.kanade.presentation.reader.ChapterTransition
 import eu.kanade.presentation.reader.reportPress
+import eu.kanade.tachiyomi.ui.reader.ReaderActivity
+import eu.kanade.tachiyomi.ui.reader.ReadingQueueNext
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
+import eu.kanade.tachiyomi.ui.reader.readingQueueNext
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -49,6 +54,19 @@ fun ReaderTransitionPage(
                 )
             }
         }
+
+        // SY -->
+        val queueNext = if (transition is ChapterTransition.Next && transition.to == null) readingQueueNext() else null
+        if (queueNext is ReadingQueueNext.OtherManga) {
+            val activity = LocalActivity.current as? ReaderActivity
+            Button(
+                onClick = { activity?.continueReadingQueue() },
+                modifier = Modifier.padding(statusPadding).reportPress(onButtonPressChange),
+            ) {
+                Text(stringResource(SYMR.strings.reading_queue_continue))
+            }
+        }
+        // SY <--
 
         val toChapter = transition.to ?: return@Column
         val state by toChapter.stateFlow.collectAsState()

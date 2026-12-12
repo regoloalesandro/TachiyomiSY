@@ -31,6 +31,7 @@ import mihon.core.navigation.BatchAddRoute
 import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.DownloadQueueRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.ReadingQueueRoute
 import mihon.core.navigation.StatsRoute
 import mihon.presentation.core.util.isTabletUi
 
@@ -62,6 +63,7 @@ fun MoreTab() {
         onClickBatchAdd = { navigator.push(BatchAddRoute) },
         onClickUpdates = { navigator.push(TopLevelRoute.Updates) },
         onClickHistory = { navigator.push(TopLevelRoute.History) },
+        onClickReadingQueue = { navigator.push(ReadingQueueRoute) },
         // SY <--
     )
 

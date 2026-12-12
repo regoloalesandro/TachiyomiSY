@@ -3,6 +3,7 @@ package tachiyomi.domain.history.interactor
 import dev.zacsweers.metro.Inject
 import exh.source.MERGED_SOURCE_ID
 import exh.source.isEhBasedManga
+import tachiyomi.domain.category.interactor.GetHiddenMangaIds
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.GetMergedChaptersByMangaId
 import tachiyomi.domain.chapter.model.Chapter
@@ -19,10 +20,17 @@ class GetNextChapters(
     // SY <--
     private val getManga: GetManga,
     private val historyRepository: HistoryRepository,
+    // SY -->
+    private val getHiddenMangaIds: GetHiddenMangaIds,
+    // SY <--
 ) {
 
     suspend fun await(onlyUnread: Boolean = true): List<Chapter> {
         val history = historyRepository.getLastHistory() ?: return emptyList()
+        // SY -->
+        // Resuming would open a manga from a hidden category
+        if (history.mangaId in getHiddenMangaIds.await()) return emptyList()
+        // SY <--
         return await(history.mangaId, history.chapterId, onlyUnread)
     }
 

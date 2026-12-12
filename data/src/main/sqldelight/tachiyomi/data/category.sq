@@ -115,8 +115,11 @@ SET flags = :flags
 WHERE id = :id;
 
 updateAllFlags:
+-- SY -->
+-- Bits outside the mask (such as the hidden flag) keep the value each category already has
 UPDATE category
-SET flags = :flags;
+SET flags = (flags & :keepMask) | :flags;
+-- SY <--
 
 -- SY -->
 insertWithOrder:

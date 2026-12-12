@@ -35,6 +35,9 @@ fun CategoryScreen(
     onClickCreate: () -> Unit,
     onClickRename: (Category) -> Unit,
     onClickDelete: (Category) -> Unit,
+    // SY -->
+    onClickToggleHidden: (Category) -> Unit,
+    // SY <--
     onChangeOrder: (Category, Int) -> Unit,
     navigateUp: () -> Unit,
 ) {
@@ -68,6 +71,9 @@ fun CategoryScreen(
             paddingValues = paddingValues,
             onClickRename = onClickRename,
             onClickDelete = onClickDelete,
+            // SY -->
+            onClickToggleHidden = onClickToggleHidden,
+            // SY <--
             onChangeOrder = onChangeOrder,
         )
     }
@@ -80,6 +86,9 @@ private fun CategoryContent(
     paddingValues: PaddingValues,
     onClickRename: (Category) -> Unit,
     onClickDelete: (Category) -> Unit,
+    // SY -->
+    onClickToggleHidden: (Category) -> Unit,
+    // SY <--
     onChangeOrder: (Category, Int) -> Unit,
 ) {
     val categoriesState = remember { categories.toMutableStateList() }
@@ -114,6 +123,9 @@ private fun CategoryContent(
                     category = category,
                     onRename = { onClickRename(category) },
                     onDelete = { onClickDelete(category) },
+                    // SY -->
+                    onToggleHidden = { onClickToggleHidden(category) },
+                    // SY <--
                 )
             }
         }

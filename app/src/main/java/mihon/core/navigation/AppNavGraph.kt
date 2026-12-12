@@ -52,6 +52,7 @@ import eu.kanade.tachiyomi.ui.manga.notes.MangaNotesScreen
 import eu.kanade.tachiyomi.ui.manga.track.TrackInfoDialog
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
+import eu.kanade.tachiyomi.ui.readingqueue.ReadingQueueScreen
 import eu.kanade.tachiyomi.ui.stats.StatsScreen
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import eu.kanade.tachiyomi.ui.webview.WebViewScreen
@@ -298,6 +299,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<SyncSettingsSelectorRoute> {
         SyncSettingsSelector()
+    }
+    entry<ReadingQueueRoute> {
+        ReadingQueueScreen()
     }
     // SY <--
 }
