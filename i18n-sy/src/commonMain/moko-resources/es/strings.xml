@@ -538,4 +538,16 @@
     <string name="filename">Nombre de archivo</string>
     <string name="pref_include_chapter_url_hash_desc">Añade las primeras seis letras del hash MD5 de la dirección URL del capítulo al nombre de archivo o carpeta local.</string>
     <string name="pref_include_chapter_url_hash">Incluir el hash de la URL del capítulo</string>
+    <!-- Reading queue -->
+    <string name="reading_queue">Cola de lectura</string>
+    <string name="reading_queue_add">Agregar a la cola de lectura</string>
+    <string name="reading_queue_added">Agregado a la cola de lectura</string>
+    <string name="reading_queue_nothing_to_add">No hay capítulos sin leer para agregar</string>
+    <string name="reading_queue_remove">Quitar de la cola de lectura</string>
+    <string name="reading_queue_clear">Vaciar la cola de lectura</string>
+    <string name="reading_queue_clear_confirmation">¿Quitar todos los capítulos de la cola de lectura?</string>
+    <string name="reading_queue_empty">La cola de lectura está vacía. Seleccioná capítulos y agregalos para leerlos uno tras otro.</string>
+    <string name="reading_queue_continue">Continuar</string>
+    <string name="reading_queue_transition_next">Siguiente en la cola: %1$s, %2$s</string>
+    <string name="reading_queue_transition_end">Ese era el último capítulo de la cola de lectura</string>
 </resources>
